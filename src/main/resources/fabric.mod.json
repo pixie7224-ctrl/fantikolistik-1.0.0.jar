@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "fantikolistik",
+  "version": "${version}",
+  "name": "Fantikolistik",
+  "description": "Клиентский мод: AutoTotem, KillAura, AutoSpear, AutoCrystal, AutoMace и утилиты. Меню: Shift+X.",
+  "authors": ["Ты"],
+  "license": "MIT",
+  "icon": "assets/fantikolistik/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["com.fantikolistik.FantikolistikClient"],
+    "modmenu": ["com.fantikolistik.compat.ModMenuIntegration"]
+  },
+  "depends": {
+    "fabricloader": ">=0.18.0",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}

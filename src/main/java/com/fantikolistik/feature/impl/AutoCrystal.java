@@ -34,7 +34,7 @@ public class AutoCrystal extends Feature {
 
 	/** Грубая оценка урона от кристалла (без брони и укрытий). */
 	private static double damage(Vec3d crystal, Entity e) {
-		double d = e.getPos().distanceTo(crystal) / 12.0;
+		double d = new Vec3d(e.getX(), e.getY(), e.getZ()).distanceTo(crystal) / 12.0;
 		if (d > 1.0) return 0;
 		double impact = 1.0 - d;
 		return (impact * impact + impact) / 2.0 * 7.0 * 12.0 + 1.0;
@@ -56,7 +56,7 @@ public class AutoCrystal extends Feature {
 		Box area = p.getBoundingBox().expand(breakRange.get() + 1);
 		for (EndCrystalEntity c : mc.world.getEntitiesByClass(EndCrystalEntity.class, area, e -> true)) {
 			if (Targets.reachDist(c) > breakRange.get()) continue;
-			Vec3d pos = c.getPos();
+						Vec3d pos = new Vec3d(c.getX(), c.getY(), c.getZ());
 			double self = damage(pos, p);
 			if (self > maxSelf.get() || self >= hp - 1) continue;
 			double dmg = damage(pos, target);

@@ -3,8 +3,11 @@ package com.fantikolistik;
 import com.fantikolistik.feature.Feature;
 import com.fantikolistik.feature.FeatureManager;
 import com.fantikolistik.gui.ClickGuiScreen;
+import com.fantikolistik.update.Updater;
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.Screen;
 import org.slf4j.Logger;
@@ -18,6 +21,20 @@ public class FantikolistikClient implements ClientModInitializer {
 	public void onInitializeClient() {
 		FeatureManager.init();
 		ClientTickEvents.END_CLIENT_TICK.register(FantikolistikClient::tick);
+		HudRenderCallback.EVENT.register((ctx, tickCounter) -> {
+			MinecraftClient mc = MinecraftClient.getInstance();
+			if (mc.player == null || mc.world == null || mc.options.hudHidden) return;
+			for (Feature f : FeatureManager.ALL) {
+				if (f.enabled) f.onHud(ctx);
+			}
+		});
+		ClientLifecycleEvents.CLIENT_STOPPING.register(client -> {
+			for (Feature f : FeatureManager.ALL) {
+				if (f.enabled) f.onShutdown();
+			}
+			FeatureManager.save();
+			Updater.applyPending();
+		});
 		LOGGER.info("Fantikolistik загружен. Меню: {}", FeatureManager.MENU.display());
 	}
 

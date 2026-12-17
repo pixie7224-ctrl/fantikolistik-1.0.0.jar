@@ -56,7 +56,7 @@ public class AutoCrystal extends Feature {
 		Box area = p.getBoundingBox().expand(breakRange.get() + 1);
 		for (EndCrystalEntity c : mc.world.getEntitiesByClass(EndCrystalEntity.class, area, e -> true)) {
 			if (Targets.reachDist(c) > breakRange.get()) continue;
-						Vec3d pos = new Vec3d(c.getX(), c.getY(), c.getZ());
+			Vec3d pos = new Vec3d(c.getX(), c.getY(), c.getZ());
 			double self = damage(pos, p);
 			if (self > maxSelf.get() || self >= hp - 1) continue;
 			double dmg = damage(pos, target);

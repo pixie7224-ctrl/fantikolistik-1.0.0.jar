@@ -3,11 +3,12 @@ package com.fantikolistik.feature;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.DrawContext;
 import net.minecraft.text.Text;
 
 public abstract class Feature {
 	public enum Category {
-		COMBAT("Combat"), UTILITY("Utility");
+		COMBAT("Combat"), UTILITY("Utility"), MOVEMENT("Movement"), RENDER("Render"), VISUALS("Visuals");
 		public final String label;
 		Category(String label) { this.label = label; }
 	}
@@ -70,6 +71,10 @@ public abstract class Feature {
 	public void onEnable() {}
 	public void onDisable() {}
 	public void onTick() {}
+	/** Рисование на HUD (вызывается, пока функция включена). */
+	public void onHud(DrawContext ctx) {}
+	/** Вызывается при закрытии игры (чтобы вернуть изменённые настройки). */
+	public void onShutdown() {}
 
 	protected void info(String msg) {
 		if (mc.player != null) mc.player.sendMessage(Text.literal(msg), true);

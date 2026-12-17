@@ -23,17 +23,54 @@ public final class FeatureManager {
 	private FeatureManager() {}
 
 	public static void init() {
+		// Combat
 		ALL.add(new AutoTotem());
 		ALL.add(new KillAura());
 		ALL.add(new AutoSpear());
 		ALL.add(new AutoCrystal());
 		ALL.add(new AutoMace());
-
+		ALL.add(new AutoGap());
+		ALL.add(new AutoWeapon());
+		ALL.add(new AutoPvp());
+		// Utility
 		ALL.add(new AutoSprint());
 		ALL.add(new Fullbright());
 		ALL.add(new PlayerEsp());
 		ALL.add(new AutoArmor());
 		ALL.add(new PearlThrow());
+		ALL.add(new AutoEat());
+		ALL.add(new AutoTool());
+		ALL.add(new AutoUpdate());
+		// Movement
+		ALL.add(new AutoJump());
+		ALL.add(new AutoWalk());
+		ALL.add(new AutoSneak());
+		ALL.add(new Speed());
+		ALL.add(new HighJump());
+		ALL.add(new Glide());
+		ALL.add(new Step());
+		ALL.add(new Fly());
+		// Render
+		ALL.add(new ItemEsp());
+		ALL.add(new Zoom());
+		ALL.add(new CoordsHud());
+		ALL.add(new InfoHud());
+		ALL.add(new ArmorHud());
+		ALL.add(new TargetHud());
+		ALL.add(new ModuleList());
+		// Visuals
+		ALL.add(new CrosshairHud());
+		ALL.add(new Keystrokes());
+		ALL.add(new PotionsHud());
+		ALL.add(new KeybindsHud());
+		ALL.add(new ItemCounter());
+		ALL.add(new SessionTimer());
+		ALL.add(new TracerLines());
+		ALL.add(new JumpCircles());
+		ALL.add(new HitParticles());
+		ALL.add(new ChinaHat());
+		ALL.add(new Trail());
+		ALL.add(new ScopeOverlay());
 		load();
 	}
 

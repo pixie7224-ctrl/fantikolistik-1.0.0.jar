@@ -37,6 +37,8 @@ public class ClickGuiScreen extends Screen {
 	private final boolean[] prevMouse = new boolean[8];
 
 	private String hoverDesc = "";
+	private int scroll;
+	private int contentH;
 
 	public ClickGuiScreen(Screen parent) {
 		super(Text.literal("Fantikolistik"));
@@ -166,20 +168,24 @@ public class ClickGuiScreen extends Screen {
 		ctx.drawTextWithShadow(tr, "Fantikolistik", m + 8, m + 9, ACCENT);
 		int tx = m + 8 + tr.getWidth("Fantikolistik") + 16;
 		for (Feature.Category c : Feature.Category.values()) {
-			int tw = tr.getWidth(c.label) + 14;
+			int tw = tr.getWidth(c.label) + 10;
 			boolean sel = c == tab;
 			boolean hov = hit(mx, my, tx, m + 5, tw, 16);
 			ctx.fill(tx, m + 5, tx + tw, m + 21, sel ? 0xC0502A80 : (hov ? 0x80402060 : 0x60202030));
-			ctx.drawTextWithShadow(tr, c.label, tx + 7, m + 9, sel ? WHITE : DIM);
-			if (clickL && hov) tab = c;
-			tx += tw + 4;
+			ctx.drawTextWithShadow(tr, c.label, tx + 5, m + 9, sel ? WHITE : DIM);
+			if (clickL && hov) { tab = c; scroll = 0; }
+			tx += tw + 3;
 		}
 
-		// карточки функций
+		// карточки функций (с прокруткой)
 		int left = m + 8, top = m + 30, gap = 6;
-		int availW = W - 2 * m - 16;
+		int viewTop = top, viewBottom = H - m - 32;
+		int viewH = viewBottom - viewTop;
+		int availW = W - 2 * m - 30;
 		int cols = Math.max(1, (availW + gap) / (CARD_W + gap));
-		int col = 0, x = left, y = top, rowH = 0;
+		int col = 0, x = left, y = top - scroll, rowH = 0;
+		int cmy = (my >= viewTop && my < viewBottom) ? my : -10000;
+		ctx.enableScissor(m + 2, viewTop, W - m - 2, viewBottom);
 		for (Feature f : FeatureManager.in(tab)) {
 			int h = cardHeight(f);
 			if (col >= cols) {
@@ -188,11 +194,39 @@ public class ClickGuiScreen extends Screen {
 				y += rowH + gap;
 				rowH = 0;
 			}
-			drawCard(ctx, tr, f, x, y, h, mx, my, clickL, clickR);
+			drawCard(ctx, tr, f, x, y, h, mx, cmy, clickL, clickR);
 			x += CARD_W + gap;
 			col++;
 			rowH = Math.max(rowH, h);
 		}
+		contentH = (y + rowH) - (top - scroll);
+		ctx.disableScissor();
+
+		// прокрутка: стрелки ВВЕРХ/ВНИЗ, PgUp/PgDn или кнопки справа
+		int maxScroll = Math.max(0, contentH - viewH);
+		if (maxScroll > 0) {
+			int bx = W - m - 16;
+			boolean upHov = hit(mx, my, bx, viewTop, 12, 12);
+			boolean downHov = hit(mx, my, bx, viewBottom - 12, 12, 12);
+			ctx.fill(bx, viewTop, bx + 12, viewTop + 12, upHov ? 0xA0502A80 : 0x60202030);
+			ctx.fill(bx, viewBottom - 12, bx + 12, viewBottom, downHov ? 0xA0502A80 : 0x60202030);
+			ctx.drawTextWithShadow(tr, "^", bx + 4, viewTop + 2, WHITE);
+			ctx.drawTextWithShadow(tr, "v", bx + 4, viewBottom - 10, WHITE);
+			if (l && upHov) scroll -= 6;
+			if (l && downHov) scroll += 6;
+			if (!isListening()) {
+				if (GLFW.glfwGetKey(w, GLFW.GLFW_KEY_UP) == GLFW.GLFW_PRESS) scroll -= 6;
+				if (GLFW.glfwGetKey(w, GLFW.GLFW_KEY_DOWN) == GLFW.GLFW_PRESS) scroll += 6;
+				if (GLFW.glfwGetKey(w, GLFW.GLFW_KEY_PAGE_UP) == GLFW.GLFW_PRESS) scroll -= 30;
+				if (GLFW.glfwGetKey(w, GLFW.GLFW_KEY_PAGE_DOWN) == GLFW.GLFW_PRESS) scroll += 30;
+			}
+			int trackTop = viewTop + 14, trackBottom = viewBottom - 14;
+			int trackH = trackBottom - trackTop;
+			int thumbH = Math.max(12, trackH * viewH / contentH);
+			int thumbY = trackTop + (trackH - thumbH) * Math.max(0, Math.min(maxScroll, scroll)) / maxScroll;
+			ctx.fill(bx + 4, thumbY, bx + 8, thumbY + thumbH, 0xC0B44CFF);
+		}
+		scroll = Math.max(0, Math.min(maxScroll, scroll));
 
 		// нижняя панель
 		int by = H - m - 14;
@@ -211,7 +245,7 @@ public class ClickGuiScreen extends Screen {
 			FeatureManager.MENU.shift = true;
 			FeatureManager.save();
 		}
-		String hint = "LMB: toggle / change   RMB: clear / decrease   ESC: close";
+		String hint = "LMB: toggle/change  RMB: clear/decrease  UP/DOWN: scroll  ESC: close";
 		ctx.drawTextWithShadow(tr, hint, W - m - 8 - tr.getWidth(hint), by, DIM);
 		if (!hoverDesc.isEmpty()) {
 			ctx.drawTextWithShadow(tr, hoverDesc, m + 8, by - 14, TEXT);

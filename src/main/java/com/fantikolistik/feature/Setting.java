@@ -41,6 +41,7 @@ public class Setting {
 		if (labels != null) return labels[Math.max(0, Math.min(labels.length - 1, asInt()))];
 		if (bool) return on() ? "ON" : "OFF";
 		if (step >= 1) return String.valueOf(asInt());
+		if (step < 0.1) return String.format(java.util.Locale.ROOT, "%.2f", value);
 		return String.format(java.util.Locale.ROOT, "%.1f", value);
 	}
 }
